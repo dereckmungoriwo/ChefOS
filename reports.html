@@ -1,1072 +1,257 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auth="required">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChefOS Insights - Analytics Dashboard</title>
-  <meta name="description" content="Business Analytics and Reporting Dashboard for ChefOS POS">
-  <link rel="stylesheet" href="assets/css/styles.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>ChefOS Insights - Business Reports</title>
+  <meta name="description" content="Revenue, popular dishes, staff performance and daily sales for your restaurant" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/global.css" />
+  <link rel="stylesheet" href="assets/css/reports.css" />
+
+  <!-- Runs immediately so signed-out visitors are sent to login before the page shows -->
+  <script src="assets/js/core/storage.js"></script>
+  <script src="assets/js/core/auth.js"></script>
 </head>
 <body>
-  <div class="app-container">
-    <!-- SIDEBAR -->
-    <aside class="sidebar" aria-label="Main navigation">
-      <div class="sidebar-header">
-        <h1><i class="fas fa-chart-bar" aria-hidden="true"></i> ChefOS Insights</h1>
-      </div>
-      
-      <nav class="sidebar-nav" aria-label="Primary navigation">
-        <div class="nav-section">
-          <h2 class="visually-hidden">Main Menu</h2>
-          <h3>Menu</h3>
-          <ul class="nav-links">
-            <li><a href="pos.html"><i class="fas fa-cash-register" aria-hidden="true"></i> POS</a></li>
-            <li><a href="orders.html"><i class="fas fa-list" aria-hidden="true"></i> Orders</a></li>
-            <li><a href="kds.html"><i class="fas fa-utensils" aria-hidden="true"></i> ChefOS Line</a></li>
-          </ul>
-        </div>
-        
-        <div class="nav-section">
-          <h3>Management</h3>
-          <ul class="nav-links">
-            <li><a href="inventory.html"><i class="fas fa-boxes" aria-hidden="true"></i> ChefOS Stock</a></li>
-            <li><a href="reports.html" class="active" aria-current="page"><i class="fas fa-chart-bar" aria-hidden="true"></i> ChefOS Insights</a></li>
-            <li><a href="settings.html"><i class="fas fa-cog" aria-hidden="true"></i> Settings</a></li>
-          </ul>
-        </div>
-      </nav>
-      
-      <!-- SETTINGS PANEL -->
-      <div class="settings-panel" role="region" aria-label="Theme settings">
-        <div class="theme-toggle">
-          <span><i class="fas fa-moon" aria-hidden="true"></i> Dark Mode</span>
-          <label class="toggle-switch">
-            <input type="checkbox" id="themeToggle" aria-label="Toggle dark mode">
-            <span class="toggle-slider" aria-hidden="true"></span>
-          </label>
-        </div>
-      </div>
-      
-      <!-- HELP CENTER -->
-      <section class="help-center" aria-label="Help and support">
-        <h3><i class="fas fa-life-ring" aria-hidden="true"></i> Help Center</h3>
-        <div class="contact-info">
-          <a href="mailto:derekmungoriwo@gmail.com">
-            <i class="fas fa-envelope" aria-hidden="true"></i> derekmungoriwo@gmail.com
-          </a>
-          <a href="https://wa.me/27717184048" target="_blank" rel="noopener noreferrer">
-            <i class="fab fa-whatsapp" aria-hidden="true"></i> +27 71 718 4048
-          </a>
-          <div>
-            <i class="fas fa-clock" aria-hidden="true"></i> 24/7 Support
-          </div>
-        </div>
-      </section>
-      
-      <a href="login.html" class="logout-btn">
-        <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Logout
-      </a>
-    </aside>
-    
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-      <!-- TOP BAR - MATCHING POS PAGE STRUCTURE -->
-      <header class="top-bar" role="banner">
-  <div class="header-left">
-    <h1 class="app-title">Business Insights Dashboard</h1>
-    <p class="header-motto">Analytics • Insights • Growth</p>
-  </div>
 
-  <!-- TRUE CENTER COLUMN -->
-  <div class="header-center">
-    <div class="time-display" aria-live="polite">
-      <svg class="clock-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/>
-        <path d="M12 7v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <time id="clockText">Loading time...</time>
-    </div>
-  </div>
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <div class="header-right">
-    <div class="user-info">
-      <div class="user-avatar">DM</div>
-      <div class="user-meta">
-        <div class="user-name">Dereck Mungoriwo</div>
-        <div class="user-role">Manager</div>
-      </div>
-    </div>
-  </div>
-</header>
+<div class="app-container">
 
-      <!-- INSIGHTS CONTAINER -->
-      <div class="insights-container" id="main-content">
-        <!-- DATE RANGE SELECTOR -->
-        <section class="date-range-selector" aria-label="Report date range">
+  <!-- Sidebar + top bar are built by core/shell.js -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main-content">
+    <header class="top-bar" id="topbar" data-title="ChefOS Insights" data-motto="Analytics • Insights • Growth"></header>
+
+    <div class="page-container">
+      <main class="reports-container" id="main-content">
+
+        <!-- PERIOD CONTROLS -->
+        <section class="range-bar" aria-label="Report period">
           <h2><i class="fas fa-chart-line" aria-hidden="true"></i> Business Insights</h2>
-          <div class="date-controls" role="tablist" aria-label="Time period selection">
-            <button class="date-btn active" data-range="today" role="tab" aria-selected="true" aria-controls="insights-content">Today</button>
-            <button class="date-btn" data-range="week" role="tab" aria-selected="false" aria-controls="insights-content">This Week</button>
-            <button class="date-btn" data-range="month" role="tab" aria-selected="false" aria-controls="insights-content">This Month</button>
-            <button class="date-btn" data-range="year" role="tab" aria-selected="false" aria-controls="insights-content">This Year</button>
-            <div class="custom-range">
+
+          <div class="range-controls">
+            <div class="range-buttons" role="group" aria-label="Choose a period">
+              <button type="button" class="range-btn" data-range="today" aria-pressed="true">Today</button>
+              <button type="button" class="range-btn" data-range="7d" aria-pressed="false">Last 7 days</button>
+              <button type="button" class="range-btn" data-range="30d" aria-pressed="false">Last 30 days</button>
+              <button type="button" class="range-btn" data-range="year" aria-pressed="false">This year</button>
+            </div>
+
+            <form class="custom-range" id="customRangeForm" novalidate>
               <label for="startDate" class="visually-hidden">Start date</label>
-              <input type="date" id="startDate" aria-label="Custom start date">
+              <input type="date" id="startDate" required />
               <span aria-hidden="true">to</span>
               <label for="endDate" class="visually-hidden">End date</label>
-              <input type="date" id="endDate" aria-label="Custom end date">
-              <button id="applyCustomRange">Apply</button>
+              <input type="date" id="endDate" required />
+              <button type="submit" class="btn btn-secondary">Apply</button>
+            </form>
+          </div>
+
+          <div class="range-options">
+            <label class="check-option">
+              <input type="checkbox" id="completedOnly" />
+              Completed orders only
+            </label>
+            <button type="button" class="btn btn-primary" id="exportBtn">
+              <i class="fas fa-download" aria-hidden="true"></i> Export
+            </button>
+          </div>
+
+          <p class="range-summary" id="rangeSummary" aria-live="polite"></p>
+          <div class="form-error" id="rangeError" role="alert" hidden></div>
+        </section>
+
+        <!-- KEY NUMBERS -->
+        <section class="metrics-grid" aria-label="Key numbers">
+          <div class="metric-card">
+            <div class="metric-icon metric-revenue" aria-hidden="true"><i class="fas fa-money-bill-wave"></i></div>
+            <div class="metric-info">
+              <strong id="totalRevenue">R0.00</strong>
+              <span>Total Revenue</span>
+              <small class="metric-change" id="revenueChange"></small>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon metric-orders" aria-hidden="true"><i class="fas fa-shopping-cart"></i></div>
+            <div class="metric-info">
+              <strong id="totalOrders">0</strong>
+              <span>Total Orders</span>
+              <small class="metric-change" id="ordersChange"></small>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon metric-average" aria-hidden="true"><i class="fas fa-receipt"></i></div>
+            <div class="metric-info">
+              <strong id="averageOrder">R0.00</strong>
+              <span>Average Order</span>
+              <small class="metric-change" id="averageChange"></small>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon metric-table" aria-hidden="true"><i class="fas fa-chair"></i></div>
+            <div class="metric-info">
+              <strong id="busiestTable">N/A</strong>
+              <span>Busiest Table</span>
+              <small class="metric-change" id="tableOrders"></small>
             </div>
           </div>
         </section>
 
-        <!-- KEY METRICS -->
-        <div class="key-metrics">
-          <div class="metric-card revenue" role="region" aria-label="Revenue statistics">
-            <div class="metric-icon">
-              <i class="fas fa-money-bill-wave" aria-hidden="true"></i>
-            </div>
-            <div class="metric-info">
-              <h3 id="totalRevenue">R0.00</h3>
-              <p>Total Revenue</p>
-              <div class="metric-change" id="revenueChange" aria-live="polite">
-                <i class="fas fa-arrow-up" aria-hidden="true"></i> 0%
-              </div>
-            </div>
-          </div>
-          
-          <div class="metric-card orders" role="region" aria-label="Order statistics">
-            <div class="metric-icon">
-              <i class="fas fa-shopping-cart" aria-hidden="true"></i>
-            </div>
-            <div class="metric-info">
-              <h3 id="totalOrders">0</h3>
-              <p>Total Orders</p>
-              <div class="metric-change" id="ordersChange" aria-live="polite">
-                <i class="fas fa-arrow-up" aria-hidden="true"></i> 0%
-              </div>
-            </div>
-          </div>
-          
-          <div class="metric-card average" role="region" aria-label="Average order statistics">
-            <div class="metric-icon">
-              <i class="fas fa-receipt" aria-hidden="true"></i>
-            </div>
-            <div class="metric-info">
-              <h3 id="averageOrder">R0.00</h3>
-              <p>Average Order</p>
-              <div class="metric-change" id="averageChange" aria-live="polite">
-                <i class="fas fa-arrow-up" aria-hidden="true"></i> 0%
-              </div>
-            </div>
-          </div>
-          
-          <div class="metric-card tables" role="region" aria-label="Table utilization statistics">
-            <div class="metric-icon">
-              <i class="fas fa-utensils" aria-hidden="true"></i>
-            </div>
-            <div class="metric-info">
-              <h3 id="busiestTable">N/A</h3>
-              <p>Busiest Table</p>
-              <div class="metric-change">
-                <span id="tableOrders">0 orders</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- CHARTS ROW -->
-        <div class="charts-row">
-          <section class="chart-card" aria-label="Revenue trend chart">
-            <div class="chart-header">
+        <!-- CHARTS (drawn by Chart.js) -->
+        <section class="charts-row" aria-label="Charts">
+          <div class="panel">
+            <div class="panel-header">
               <h3><i class="fas fa-chart-bar" aria-hidden="true"></i> Revenue Trend</h3>
               <label for="revenueChartType" class="visually-hidden">Chart type</label>
-              <select id="revenueChartType" aria-label="Select chart type">
-                <option value="line">Line Chart</option>
-                <option value="bar">Bar Chart</option>
+              <select id="revenueChartType">
+                <option value="line">Line</option>
+                <option value="bar">Bars</option>
               </select>
             </div>
-            <div class="chart-container">
-              <canvas id="revenueChart" role="img" aria-label="Revenue trend visualization"></canvas>
-            </div>
-          </section>
-          
-          <section class="chart-card" aria-label="Sales by category chart">
-            <div class="chart-header">
+            <div class="chart-box"><canvas id="revenueChart" role="img" aria-label="Revenue over the selected period"></canvas></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
               <h3><i class="fas fa-chart-pie" aria-hidden="true"></i> Sales by Category</h3>
             </div>
-            <div class="chart-container">
-              <canvas id="categoryChart" role="img" aria-label="Sales distribution by category"></canvas>
-            </div>
-          </section>
-        </div>
-
-        <!-- TOP SELLING ITEMS -->
-        <section class="top-items-section" aria-label="Top selling items">
-          <div class="section-header">
-            <h3><i class="fas fa-star" aria-hidden="true"></i> Top Selling Items</h3>
-            <label for="topItemsPeriod" class="visually-hidden">Time period for top items</label>
-            <select id="topItemsPeriod" aria-label="Select time period for top items">
-              <option value="today">Today</option>
-              <option value="week">This Week</option>
-              <option value="month">This Month</option>
-            </select>
+            <div class="chart-box"><canvas id="categoryChart" role="img" aria-label="Revenue by menu category"></canvas></div>
           </div>
-          <div class="top-items-list" id="topItemsList" aria-live="polite">
-            <!-- Top items will be loaded here -->
+        </section>
+        <p class="chart-note" id="chartNote" hidden>
+          <i class="fas fa-info-circle" aria-hidden="true"></i>
+          Charts could not be loaded (the Chart.js library needs an internet connection). All figures below still work.
+        </p>
+
+        <!-- TOP ITEMS -->
+        <section class="panel" aria-labelledby="topItemsTitle">
+          <div class="panel-header">
+            <h3 id="topItemsTitle"><i class="fas fa-star" aria-hidden="true"></i> Top Selling Items</h3>
+          </div>
+          <ol class="top-items-list" id="topItemsList"></ol>
+        </section>
+
+        <!-- STAFF + KITCHEN -->
+        <section class="two-col">
+          <div class="panel" aria-labelledby="staffTitle">
+            <div class="panel-header">
+              <h3 id="staffTitle"><i class="fas fa-users" aria-hidden="true"></i> Staff Performance</h3>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th scope="col">Team member</th><th scope="col">Orders</th><th scope="col">Revenue</th><th scope="col">Average</th></tr>
+                </thead>
+                <tbody id="staffBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel" aria-labelledby="kitchenTitle">
+            <div class="panel-header">
+              <h3 id="kitchenTitle"><i class="fas fa-fire-burner" aria-hidden="true"></i> Kitchen Speed</h3>
+            </div>
+            <dl class="kitchen-stats" id="kitchenStats"></dl>
+          </div>
+        </section>
+
+        <!-- SMALL SUMMARIES -->
+        <section class="summary-grid" aria-label="Summaries">
+          <div class="panel" aria-labelledby="peakTitle">
+            <div class="panel-header"><h3 id="peakTitle"><i class="fas fa-clock" aria-hidden="true"></i> Peak Hours</h3></div>
+            <ul class="mini-list" id="peakHours"></ul>
+          </div>
+          <div class="panel" aria-labelledby="tablesTitle">
+            <div class="panel-header"><h3 id="tablesTitle"><i class="fas fa-table" aria-hidden="true"></i> Popular Tables</h3></div>
+            <ul class="mini-list" id="popularTables"></ul>
+          </div>
+          <div class="panel" aria-labelledby="stockTitle">
+            <div class="panel-header">
+              <h3 id="stockTitle"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Low Stock Alert</h3>
+              <a class="panel-link" href="inventory.html">Open stock</a>
+            </div>
+            <ul class="mini-list" id="lowStockItems"></ul>
           </div>
         </section>
 
         <!-- SALES TABLE -->
-        <section class="sales-table-section" aria-label="Detailed sales report">
-          <div class="section-header">
-            <h3><i class="fas fa-table" aria-hidden="true"></i> Detailed Sales Report</h3>
-            <button class="export-btn" id="exportBtn" aria-label="Export report">
-              <i class="fas fa-download" aria-hidden="true"></i> Export Report
-            </button>
+        <section class="panel" aria-labelledby="salesTitle">
+          <div class="panel-header">
+            <h3 id="salesTitle"><i class="fas fa-table" aria-hidden="true"></i> Detailed Sales Report</h3>
+            <span class="panel-note" id="salesNote"></span>
           </div>
-          <div class="sales-table-container">
-            <table class="sales-table" aria-label="Sales transaction history">
+          <div class="table-scroll">
+            <table class="data-table sales-table">
+              <caption class="visually-hidden">Orders in the selected period, newest first</caption>
               <thead>
                 <tr>
                   <th scope="col">Date</th>
-                  <th scope="col">Order ID</th>
+                  <th scope="col">Order</th>
                   <th scope="col">Table</th>
                   <th scope="col">Items</th>
                   <th scope="col">Total</th>
                   <th scope="col">Status</th>
-                  <th scope="col">Duration</th>
+                  <th scope="col">Kitchen time</th>
                 </tr>
               </thead>
-              <tbody id="salesTableBody">
-                <!-- Sales data will be loaded here -->
-              </tbody>
+              <tbody id="salesBody"></tbody>
             </table>
-            
-            <div id="no-sales" style="display: none; text-align: center; padding: 40px;" aria-live="polite">
-              <i class="fas fa-chart-line fa-3x" style="color: var(--gray);" aria-hidden="true"></i>
-              <h3 style="margin: 20px 0 10px; color: var(--gray);">No Sales Data</h3>
-              <p style="color: var(--gray);">Sales data will appear here once orders are placed.</p>
-            </div>
+          </div>
+          <div class="empty-state" id="salesEmpty" hidden>
+            <i class="fas fa-chart-line fa-3x" aria-hidden="true"></i>
+            <h3>No sales in this period</h3>
+            <p>Orders appear here once they are placed from the POS.</p>
           </div>
         </section>
 
-        <!-- SUMMARY CARDS -->
-        <div class="summary-cards">
-          <section class="summary-card peak-hours" aria-label="Peak hours analysis">
-            <h4><i class="fas fa-clock" aria-hidden="true"></i> Peak Hours</h4>
-            <div class="peak-list" id="peakHours">
-              <!-- Peak hours will be loaded here -->
-            </div>
-          </section>
-          
-          <section class="summary-card popular-tables" aria-label="Popular tables analysis">
-            <h4><i class="fas fa-table" aria-hidden="true"></i> Popular Tables</h4>
-            <div class="table-list" id="popularTables">
-              <!-- Popular tables will be loaded here -->
-            </div>
-          </section>
-          
-          <section class="summary-card low-stock" aria-label="Low stock alerts">
-            <h4><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Low Stock Alert</h4>
-            <div class="stock-list" id="lowStockItems">
-              <!-- Low stock items will be loaded here -->
-            </div>
-          </section>
-        </div>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
+</div>
 
-  <!-- REPORT MODAL -->
-  <div id="reportModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 id="reportModalTitle"><i class="fas fa-file-export" aria-hidden="true"></i> Export Report</h3>
-        <button class="modal-close" aria-label="Close modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="export-options">
-          <div class="option-card" role="option" aria-label="Excel export option">
-            <i class="fas fa-file-excel" aria-hidden="true"></i>
-            <h4>Excel Format</h4>
-            <p>Download as .xlsx file</p>
-            <button class="export-format-btn" data-format="excel" aria-label="Export to Excel">
-              <i class="fas fa-download" aria-hidden="true"></i> Export
-            </button>
-          </div>
-          
-          <div class="option-card" role="option" aria-label="PDF export option">
-            <i class="fas fa-file-pdf" aria-hidden="true"></i>
-            <h4>PDF Format</h4>
-            <p>Download as .pdf file</p>
-            <button class="export-format-btn" data-format="pdf" aria-label="Export to PDF">
-              <i class="fas fa-download" aria-hidden="true"></i> Export
-            </button>
-          </div>
-          
-          <div class="option-card" role="option" aria-label="CSV export option">
-            <i class="fas fa-file-csv" aria-hidden="true"></i>
-            <h4>CSV Format</h4>
-            <p>Download as .csv file</p>
-            <button class="export-format-btn" data-format="csv" aria-label="Export to CSV">
-              <i class="fas fa-download" aria-hidden="true"></i> Export
-            </button>
-          </div>
-        </div>
-        
-        <div class="date-range-summary">
-          <h4>Report Period</h4>
-          <p id="reportPeriod" aria-live="polite">Today</p>
-        </div>
+<!-- EXPORT DIALOG (behaviour: core/modal.js) -->
+<div class="modal" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle" hidden>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="exportTitle"><i class="fas fa-file-export" aria-hidden="true"></i> Export Report</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="export-period">Period: <strong id="exportPeriod"></strong></p>
+      <div class="export-options">
+        <button type="button" class="export-card" id="exportCsv" data-autofocus>
+          <i class="fas fa-file-csv" aria-hidden="true"></i>
+          <strong>CSV file</strong>
+          <span>Opens in Excel or Google Sheets. One row per order.</span>
+        </button>
+        <button type="button" class="export-card" id="exportPrint">
+          <i class="fas fa-file-pdf" aria-hidden="true"></i>
+          <strong>Print / Save as PDF</strong>
+          <span>Opens the print dialog. Choose "Save as PDF" as the printer.</span>
+        </button>
       </div>
     </div>
   </div>
+</div>
 
-  <script>
-    // Theme Toggle with better error handling
-    (function initializeTheme() {
-      const themeToggle = document.getElementById('themeToggle');
-      if (!themeToggle) return;
-      
-      const savedTheme = localStorage.getItem('theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      
-      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-        document.body.classList.add('dark-theme');
-        themeToggle.checked = true;
-      }
-      
-      themeToggle.addEventListener('change', function() {
-        if (this.checked) {
-          document.body.classList.add('dark-theme');
-          localStorage.setItem('theme', 'dark');
-        } else {
-          document.body.classList.remove('dark-theme');
-          localStorage.setItem('theme', 'light');
-        }
-      });
-    })();
+<!-- Pinned Chart.js version. If it cannot load, the page still works without charts. -->
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script defer src="assets/js/data/defaultInventory.js"></script>
+<script defer src="assets/js/data/menuItems.js"></script>
+<script defer src="assets/js/core/utils.js"></script>
+<script defer src="assets/js/core/stock.js"></script>
+<script defer src="assets/js/core/toast.js"></script>
+<script defer src="assets/js/core/modal.js"></script>
+<script defer src="assets/js/core/settings.js"></script>
+<script defer src="assets/js/core/branding.js"></script>
+<script defer src="assets/js/core/shell.js"></script>
+<script defer src="assets/js/core/layout.js"></script>
+<script defer src="assets/js/core/analytics.js"></script>
+<script defer src="assets/js/pages/reports.js"></script>
 
-    // Update Time - Matching POS Page Format
-    function updateClock() {
-      const clockText = document.getElementById('clockText');
-      if (!clockText) return;
-      
-      const now = new Date();
-      const dateTimeString = now.toISOString();
-      const formattedDate = now.toLocaleString('en-US', {
-        weekday: 'short',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      });
-      
-      try {
-        clockText.textContent = formattedDate;
-        clockText.setAttribute('datetime', dateTimeString);
-      } catch (error) {
-        console.error('Error updating clock:', error);
-        clockText.textContent = now.toISOString().split('T')[0] + ' ' + now.toTimeString().split(' ')[0];
-      }
-    }
-    
-    // Initialize clock immediately and set interval
-    updateClock();
-    const clockInterval = setInterval(updateClock, 1000);
-
-    // Initialize Reports with proper cleanup
-    document.addEventListener('DOMContentLoaded', () => {
-      try {
-        initReports();
-      } catch (error) {
-        console.error('Failed to initialize reports:', error);
-        showError('Unable to load reports. Please refresh the page.');
-      }
-    });
-
-    function showError(message) {
-      const container = document.querySelector('.insights-container');
-      if (container) {
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'error-message';
-        errorDiv.setAttribute('role', 'alert');
-        errorDiv.innerHTML = `
-          <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-          <p>${message}</p>
-        `;
-        container.prepend(errorDiv);
-      }
-    }
-
-    function initReports() {
-      // DOM Elements
-      const dateButtons = document.querySelectorAll('.date-btn');
-      const startDateInput = document.getElementById('startDate');
-      const endDateInput = document.getElementById('endDate');
-      const applyCustomRangeBtn = document.getElementById('applyCustomRange');
-      const exportBtn = document.getElementById('exportBtn');
-      const topItemsPeriodSelect = document.getElementById('topItemsPeriod');
-      const revenueChartTypeSelect = document.getElementById('revenueChartType');
-      const reportModal = document.getElementById('reportModal');
-      const modalCloseButtons = document.querySelectorAll('.modal-close');
-      
-      // Validate required elements
-      if (!startDateInput || !endDateInput || !reportModal) {
-        throw new Error('Required DOM elements not found');
-      }
-      
-      // State management
-      let revenueChart = null;
-      let categoryChart = null;
-      let currentRange = 'today';
-      let startDate = new Date();
-      let endDate = new Date();
-      
-      // Utility functions
-      function formatCurrency(amount) {
-        return `R${parseFloat(amount).toFixed(2)}`;
-      }
-      
-      function safeParseJSON(key, defaultValue = []) {
-        try {
-          const data = localStorage.getItem(key);
-          return data ? JSON.parse(data) : defaultValue;
-        } catch (error) {
-          console.error(`Error parsing ${key}:`, error);
-          return defaultValue;
-        }
-      }
-      
-      // Initialize date inputs
-      const today = new Date();
-      const todayStr = today.toISOString().split('T')[0];
-      startDateInput.value = todayStr;
-      endDateInput.value = todayStr;
-      startDateInput.max = todayStr;
-      endDateInput.max = todayStr;
-      
-      // Core functions
-      function initializeCharts() {
-        try {
-          const revenueCtx = document.getElementById('revenueChart')?.getContext('2d');
-          const categoryCtx = document.getElementById('categoryChart')?.getContext('2d');
-          
-          if (!revenueCtx || !categoryCtx) {
-            throw new Error('Chart canvases not found');
-          }
-          
-          revenueChart = new Chart(revenueCtx, {
-            type: 'line',
-            data: {
-              labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-              datasets: [{
-                label: 'Revenue',
-                data: [1200, 1900, 1500, 2300, 2900, 3400, 2800],
-                borderColor: '#1e6f5c',
-                backgroundColor: 'rgba(30, 111, 92, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { display: false },
-                tooltip: {
-                  callbacks: {
-                    label: (context) => `Revenue: ${formatCurrency(context.raw)}`
-                  }
-                }
-              },
-              scales: {
-                y: {
-                  beginAtZero: true,
-                  ticks: {
-                    callback: (value) => formatCurrency(value)
-                  }
-                }
-              }
-            }
-          });
-          
-          categoryChart = new Chart(categoryCtx, {
-            type: 'doughnut',
-            data: {
-              labels: ['Breakfast', 'Main Course', 'Salads', 'Desserts', 'Drinks'],
-              datasets: [{
-                data: [25, 35, 15, 15, 10],
-                backgroundColor: [
-                  '#1e6f5c',
-                  '#28a085',
-                  '#ffc107',
-                  '#e74c3c',
-                  '#007bff'
-                ],
-                borderWidth: 1
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { position: 'bottom' },
-                tooltip: {
-                  callbacks: {
-                    label: (context) => `${context.label}: ${context.raw}%`
-                  }
-                }
-              }
-            }
-          });
-        } catch (error) {
-          console.error('Failed to initialize charts:', error);
-          throw error;
-        }
-      }
-      
-      function setDateRange(range) {
-        currentRange = range;
-        const today = new Date();
-        
-        // Update button states
-        dateButtons.forEach(btn => {
-          const isActive = btn.getAttribute('data-range') === range;
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-selected', isActive);
-        });
-        
-        // Calculate date range
-        const rangeStart = new Date(today);
-        switch(range) {
-          case 'today':
-            startDate = new Date(today);
-            endDate = new Date(today);
-            break;
-          case 'week':
-            startDate = new Date(today.setDate(today.getDate() - 7));
-            endDate = new Date();
-            break;
-          case 'month':
-            startDate = new Date(today.setMonth(today.getMonth() - 1));
-            endDate = new Date();
-            break;
-          case 'year':
-            startDate = new Date(today.setFullYear(today.getFullYear() - 1));
-            endDate = new Date();
-            break;
-          default:
-            // Keep existing dates for custom range
-            break;
-        }
-        
-        // Update date inputs
-        const formatDateForInput = (date) => date.toISOString().split('T')[0];
-        startDateInput.value = formatDateForInput(startDate);
-        endDateInput.value = formatDateForInput(endDate);
-        
-        // Load data
-        loadReportData();
-      }
-      
-      function filterOrdersByDate(orders) {
-        return orders.filter(order => {
-          try {
-            const orderDate = new Date(order.fullTimestamp || order.orderTime);
-            return orderDate >= startDate && orderDate <= endDate;
-          } catch (error) {
-            console.error('Error parsing order date:', error);
-            return false;
-          }
-        });
-      }
-      
-      function calculateMetrics(orders) {
-        // Revenue
-        const totalRevenue = orders.reduce((sum, order) => {
-          return sum + (parseFloat(order.total) || 0);
-        }, 0);
-        document.getElementById('totalRevenue').textContent = formatCurrency(totalRevenue);
-        
-        // Order count
-        document.getElementById('totalOrders').textContent = orders.length;
-        
-        // Average order value
-        const averageOrder = orders.length > 0 ? totalRevenue / orders.length : 0;
-        document.getElementById('averageOrder').textContent = formatCurrency(averageOrder);
-        
-        // Busiest table
-        const tableCounts = {};
-        orders.forEach(order => {
-          const table = order.table || 'Unknown';
-          tableCounts[table] = (tableCounts[table] || 0) + 1;
-        });
-        
-        let busiestTable = 'N/A';
-        let maxOrders = 0;
-        Object.entries(tableCounts).forEach(([table, count]) => {
-          if (count > maxOrders) {
-            maxOrders = count;
-            busiestTable = table;
-          }
-        });
-        
-        document.getElementById('busiestTable').textContent = `Table ${busiestTable}`;
-        document.getElementById('tableOrders').textContent = `${maxOrders} orders`;
-        
-        // Placeholder for change calculations (would require historical data)
-        const revenueChange = orders.length > 0 ? 12.5 : 0;
-        const ordersChange = orders.length > 0 ? 8.3 : 0;
-        const averageChange = orders.length > 0 ? 4.2 : 0;
-        
-        document.getElementById('revenueChange').innerHTML = 
-          `<i class="fas fa-arrow-up" aria-hidden="true"></i> ${revenueChange.toFixed(1)}%`;
-        document.getElementById('ordersChange').innerHTML = 
-          `<i class="fas fa-arrow-up" aria-hidden="true"></i> ${ordersChange.toFixed(1)}%`;
-        document.getElementById('averageChange').innerHTML = 
-          `<i class="fas fa-arrow-up" aria-hidden="true"></i> ${averageChange.toFixed(1)}%`;
-      }
-      
-      function updateTopItems(orders) {
-        const itemSales = {};
-        
-        // Aggregate item sales
-        orders.forEach(order => {
-          (order.items || []).forEach(item => {
-            const name = item.name || 'Unknown Item';
-            const qty = parseInt(item.qty) || 0;
-            const price = parseFloat(item.price) || 0;
-            
-            if (!itemSales[name]) {
-              itemSales[name] = { quantity: 0, revenue: 0 };
-            }
-            itemSales[name].quantity += qty;
-            itemSales[name].revenue += price * qty;
-          });
-        });
-        
-        // Sort and get top 5
-        const topItems = Object.entries(itemSales)
-          .map(([name, data]) => ({
-            name,
-            quantity: data.quantity,
-            revenue: data.revenue
-          }))
-          .sort((a, b) => b.quantity - a.quantity)
-          .slice(0, 5);
-        
-        const topItemsList = document.getElementById('topItemsList');
-        if (!topItemsList) return;
-        
-        // Clear and update
-        topItemsList.innerHTML = '';
-        
-        if (topItems.length === 0) {
-          topItemsList.innerHTML = `
-            <div class="empty-state">
-              <i class="fas fa-utensils" aria-hidden="true"></i>
-              <p>No sales data for this period</p>
-            </div>
-          `;
-          return;
-        }
-        
-        // Find max quantity for percentage calculation
-        const maxQuantity = Math.max(...topItems.map(item => item.quantity));
-        
-        topItems.forEach((item, index) => {
-          const itemCard = document.createElement('div');
-          itemCard.className = 'top-item-card';
-          itemCard.setAttribute('role', 'listitem');
-          const percentage = maxQuantity > 0 ? (item.quantity / maxQuantity) * 100 : 0;
-          
-          itemCard.innerHTML = `
-            <div class="item-rank">${index + 1}</div>
-            <div class="item-info">
-              <h4>${escapeHTML(item.name)}</h4>
-              <p>${item.quantity} sold • ${formatCurrency(item.revenue)} revenue</p>
-            </div>
-            <div class="item-stats">
-              <div class="progress-bar" role="progressbar" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100">
-                <div class="progress-fill" style="width: ${percentage.toFixed(1)}%"></div>
-              </div>
-            </div>
-          `;
-          topItemsList.appendChild(itemCard);
-        });
-      }
-      
-      function escapeHTML(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-      }
-      
-      function updateSalesTable(orders) {
-        const salesTableBody = document.getElementById('salesTableBody');
-        const noSalesMessage = document.getElementById('no-sales');
-        
-        if (!salesTableBody || !noSalesMessage) return;
-        
-        salesTableBody.innerHTML = '';
-        
-        if (orders.length === 0) {
-          noSalesMessage.style.display = 'block';
-          return;
-        }
-        
-        noSalesMessage.style.display = 'none';
-        
-        // Sort by most recent first
-        orders.sort((a, b) => {
-          const dateA = new Date(a.fullTimestamp || a.orderTime);
-          const dateB = new Date(b.fullTimestamp || b.orderTime);
-          return dateB - dateA;
-        });
-        
-        // Populate table
-        orders.forEach(order => {
-          const orderDate = new Date(order.fullTimestamp || order.orderTime);
-          const dateString = orderDate.toLocaleDateString();
-          const timeString = orderDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-          
-          // Calculate duration (placeholder - would need actual timing data)
-          const duration = '45 min';
-          
-          // Status badge
-          const status = (order.status || 'pending').toLowerCase();
-          let statusBadge = '';
-          switch(status) {
-            case 'pending':
-              statusBadge = '<span class="status-badge status-pending">Pending</span>';
-              break;
-            case 'preparing':
-              statusBadge = '<span class="status-badge status-preparing">Preparing</span>';
-              break;
-            case 'ready':
-              statusBadge = '<span class="status-badge status-ready">Ready</span>';
-              break;
-            case 'completed':
-              statusBadge = '<span class="status-badge status-completed">Completed</span>';
-              break;
-            default:
-              statusBadge = `<span class="status-badge">${status}</span>`;
-          }
-          
-          const totalItems = (order.items || []).reduce((sum, item) => sum + (parseInt(item.qty) || 0), 0);
-          const orderId = order.id ? `#${order.id.toString().slice(-6)}` : '#N/A';
-          
-          const row = document.createElement('tr');
-          row.innerHTML = `
-            <td>${dateString}<br><small>${timeString}</small></td>
-            <td>${orderId}</td>
-            <td>Table ${order.table || 'N/A'}</td>
-            <td>${totalItems} items</td>
-            <td><strong>${formatCurrency(order.total)}</strong></td>
-            <td>${statusBadge}</td>
-            <td>${duration}</td>
-          `;
-          salesTableBody.appendChild(row);
-        });
-      }
-      
-      function updateSummaryCards(orders) {
-        // Peak hours
-        const hourCounts = {};
-        orders.forEach(order => {
-          try {
-            const hour = new Date(order.fullTimestamp || order.orderTime).getHours();
-            hourCounts[hour] = (hourCounts[hour] || 0) + 1;
-          } catch (error) {
-            console.error('Error extracting hour from order:', error);
-          }
-        });
-        
-        const peakHours = Object.entries(hourCounts)
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 3)
-          .map(([hour, count]) => ({
-            hour: `${hour.toString().padStart(2, '0')}:00`,
-            orders: count
-          }));
-        
-        const peakHoursEl = document.getElementById('peakHours');
-        if (peakHoursEl) {
-          peakHoursEl.innerHTML = peakHours.length > 0 
-            ? peakHours.map(p => `
-                <div class="peak-hour">
-                  <span>${p.hour}</span>
-                  <span>${p.orders} orders</span>
-                </div>
-              `).join('')
-            : '<p class="empty-text">No data</p>';
-        }
-        
-        // Popular tables
-        const tableCounts = {};
-        orders.forEach(order => {
-          const table = order.table || 'Unknown';
-          tableCounts[table] = (tableCounts[table] || 0) + 1;
-        });
-        
-        const popularTables = Object.entries(tableCounts)
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 3)
-          .map(([table, count]) => ({ table, count }));
-        
-        const popularTablesEl = document.getElementById('popularTables');
-        if (popularTablesEl) {
-          popularTablesEl.innerHTML = popularTables.length > 0 
-            ? popularTables.map(t => `
-                <div class="popular-table">
-                  <span>Table ${t.table}</span>
-                  <span>${t.count} orders</span>
-                </div>
-              `).join('')
-            : '<p class="empty-text">No data</p>';
-        }
-        
-        // Low stock items
-        const inventory = safeParseJSON('chefos_inventory_detailed', []);
-        const lowStock = inventory
-          .filter(item => {
-            const current = parseInt(item.currentStock) || 0;
-            const min = parseInt(item.minStock) || 0;
-            return current <= min;
-          })
-          .slice(0, 3);
-        
-        const lowStockEl = document.getElementById('lowStockItems');
-        if (lowStockEl) {
-          lowStockEl.innerHTML = lowStock.length > 0 
-            ? lowStock.map(item => `
-                <div class="low-stock-item">
-                  <span>${escapeHTML(item.name)}</span>
-                  <span>${item.currentStock} ${item.unit || 'units'} left</span>
-                </div>
-              `).join('')
-            : '<p class="empty-text">All items in stock</p>';
-        }
-      }
-      
-      function loadReportData() {
-        try {
-          // Load orders from localStorage
-          const pendingOrders = safeParseJSON('chefos_orders');
-          const completedOrders = safeParseJSON('chefos_completed_orders');
-          const allOrders = [...pendingOrders, ...completedOrders];
-          
-          // Filter by date range
-          const filteredOrders = filterOrdersByDate(allOrders);
-          
-          // Update all sections
-          calculateMetrics(filteredOrders);
-          updateTopItems(filteredOrders);
-          updateSalesTable(filteredOrders);
-          updateSummaryCards(filteredOrders);
-          
-          // Update charts if they exist
-          if (revenueChart) {
-            const chartType = revenueChartTypeSelect?.value || 'line';
-            revenueChart.config.type = chartType;
-            revenueChart.update('none');
-          }
-          
-          if (categoryChart) {
-            categoryChart.update('none');
-          }
-        } catch (error) {
-          console.error('Error loading report data:', error);
-          showError('Failed to load report data. Please try again.');
-        }
-      }
-      
-      function exportReport(format) {
-        const messages = {
-          excel: 'Excel report is being generated...',
-          pdf: 'PDF report is being generated...',
-          csv: 'CSV file is being downloaded...'
-        };
-        
-        const message = messages[format] || 'Report is being generated...';
-        alert(`${message}\n\nIn a production system, this would generate a ${format.toUpperCase()} file.`);
-        reportModal.style.display = 'none';
-      }
-      
-      // Event listeners
-      function setupEventListeners() {
-        // Date range buttons
-        dateButtons.forEach(btn => {
-          btn.addEventListener('click', () => {
-            setDateRange(btn.getAttribute('data-range'));
-          });
-        });
-        
-        // Custom date range
-        if (applyCustomRangeBtn) {
-          applyCustomRangeBtn.addEventListener('click', () => {
-            const start = new Date(startDateInput.value);
-            const end = new Date(endDateInput.value);
-            
-            if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-              alert('Please select valid dates');
-              return;
-            }
-            
-            if (start > end) {
-              alert('Start date must be before end date');
-              return;
-            }
-            
-            startDate = start;
-            endDate = end;
-            currentRange = 'custom';
-            
-            // Update button states
-            dateButtons.forEach(btn => {
-              btn.classList.remove('active');
-              btn.setAttribute('aria-selected', 'false');
-            });
-            loadReportData();
-          });
-        }
-        
-        // Export button
-        if (exportBtn) {
-          exportBtn.addEventListener('click', () => {
-            const periodText = currentRange === 'custom' 
-              ? `${startDate.toLocaleDateString()} to ${endDate.toLocaleDateString()}`
-              : currentRange.charAt(0).toUpperCase() + currentRange.slice(1);
-            
-            document.getElementById('reportPeriod').textContent = periodText;
-            reportModal.style.display = 'flex';
-          });
-        }
-        
-        // Export format buttons
-        document.querySelectorAll('.export-format-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            exportReport(btn.getAttribute('data-format'));
-          });
-        });
-        
-        // Modal close buttons
-        modalCloseButtons.forEach(btn => {
-          btn.addEventListener('click', () => {
-            reportModal.style.display = 'none';
-          });
-        });
-        
-        // Close modal on outside click
-        window.addEventListener('click', (event) => {
-          if (event.target === reportModal) {
-            reportModal.style.display = 'none';
-          }
-        });
-        
-        // Period select change
-        if (topItemsPeriodSelect) {
-          topItemsPeriodSelect.addEventListener('change', loadReportData);
-        }
-        
-        // Chart type change
-        if (revenueChartTypeSelect) {
-          revenueChartTypeSelect.addEventListener('change', loadReportData);
-        }
-        
-        // Prevent form submission
-        document.querySelectorAll('input[type="date"]').forEach(input => {
-          input.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              loadReportData();
-            }
-          });
-        });
-        
-        // Add keyboard navigation for date tabs
-        dateButtons.forEach((tab, index) => {
-          tab.addEventListener('keydown', function(e) {
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-              e.preventDefault();
-              const nextTab = dateButtons[(index + 1) % dateButtons.length];
-              nextTab.click();
-              nextTab.focus();
-            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-              e.preventDefault();
-              const prevTab = dateButtons[(index - 1 + dateButtons.length) % dateButtons.length];
-              prevTab.click();
-              prevTab.focus();
-            } else if (e.key === 'Home') {
-              e.preventDefault();
-              dateButtons[0].click();
-              dateButtons[0].focus();
-            } else if (e.key === 'End') {
-              e.preventDefault();
-              dateButtons[dateButtons.length - 1].click();
-              dateButtons[dateButtons.length - 1].focus();
-            } else if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              this.click();
-            }
-          });
-        });
-        
-        // Add keyboard navigation for modals
-        document.addEventListener('keydown', function(event) {
-          if (event.key === 'Escape') {
-            reportModal.style.display = 'none';
-          }
-        });
-      }
-      
-      // Cleanup function
-      function cleanup() {
-        if (revenueChart) {
-          revenueChart.destroy();
-        }
-        if (categoryChart) {
-          categoryChart.destroy();
-        }
-        clearInterval(clockInterval);
-      }
-      
-      // Initialize
-      initializeCharts();
-      setupEventListeners();
-      setDateRange('today');
-      
-      // Handle page unload
-      window.addEventListener('beforeunload', cleanup);
-      
-      // Return cleanup function for manual control
-      return cleanup;
-    }
-    
-    // Add visually hidden CSS
-    const style = document.createElement('style');
-    style.textContent = `
-      .visually-hidden {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-      }
-    `;
-    document.head.appendChild(style);
-  </script>
 </body>
 </html>

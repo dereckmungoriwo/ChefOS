@@ -4,587 +4,89 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChefOS POS - Login</title>
-  <meta name="description" content="Secure login for ChefOS Restaurant Management System">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    :root {
-      --primary: #1e6f5c;
-      --primary-light: #28a085;
-      --secondary: #ffd700;
-      --text-light: #ffffff;
-      --text-dark: #333333;
-      --gray: #6b7280;
-      --gray-light: #e5e7eb;
-      --shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      --radius: 20px;
-    }
-    
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      line-height: 1.5;
-    }
-    
-    .skip-to-content {
-      position: absolute;
-      top: -40px;
-      left: 0;
-      background: var(--text-dark);
-      color: var(--text-light);
-      padding: 8px;
-      z-index: 1001;
-      text-decoration: none;
-    }
-    
-    .skip-to-content:focus {
-      top: 0;
-    }
-    
-    .login-container {
-      background: var(--text-light);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      max-width: 400px;
-      width: 100%;
-      animation: slideUp 0.5s ease;
-    }
-    
-    @keyframes slideUp {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    
-    .login-header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      padding: 40px 30px;
-      text-align: center;
-      color: var(--text-light);
-    }
-    
-    .login-header i {
-      font-size: 60px;
-      margin-bottom: 15px;
-      color: var(--secondary);
-    }
-    
-    .login-header h1 {
-      font-size: 32px;
-      margin-bottom: 5px;
-      font-weight: 700;
-    }
-    
-    .login-header p {
-      font-size: 14px;
-      opacity: 0.9;
-    }
-    
-    .login-body {
-      padding: 40px 30px;
-    }
-    
-    .form-group {
-      margin-bottom: 25px;
-    }
-    
-    label {
-      display: block;
-      margin-bottom: 8px;
-      color: var(--text-dark);
-      font-weight: 600;
-      font-size: 14px;
-    }
-    
-    input,
-    select {
-      width: 100%;
-      padding: 14px 18px;
-      border: 2px solid var(--gray-light);
-      border-radius: 10px;
-      font-size: 15px;
-      transition: all 0.3s ease;
-      background: var(--text-light);
-      color: var(--text-dark);
-    }
-    
-    input:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 111, 92, 0.1);
-    }
-    
-    input:invalid:not(:focus):not(:placeholder-shown) {
-      border-color: #e74c3c;
-    }
-    
-    .input-icon {
-      position: relative;
-    }
-    
-    .input-icon i {
-      position: absolute;
-      left: 18px;
-      right: 18px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--gray);
-      font-size: 16px;
-      pointer-events: none;
-    }
-    
-    .input-icon i {
-  display: none;
-}
+  <meta name="description" content="Secure login for the ChefOS restaurant management system" />
 
-.input-icon input,
-.input-icon select {
-  padding-left: 16px;   /* normal padding */
-  padding-right: 16px;
-}
-    
-    .login-btn {
-      width: 100%;
-      padding: 16px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: var(--text-light);
-      border: none;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      box-shadow: 0 4px 12px rgba(30, 111, 92, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-    
-    .login-btn:hover,
-    .login-btn:focus {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(30, 111, 92, 0.4);
-    }
-    
-    .login-btn:active {
-      transform: translateY(0);
-    }
-    
-    .login-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-    
-    .login-footer {
-      text-align: center;
-      padding: 20px 30px 30px;
-      color: var(--gray);
-      font-size: 13px;
-    }
-    
-    .login-footer a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    
-    .login-footer a:hover,
-    .login-footer a:focus {
-      text-decoration: underline;
-    }
-    
-    .support-info {
-      background: #f4f6f8;
-      padding: 15px;
-      border-radius: 10px;
-      margin-top: 20px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--gray);
-    }
-    
-    .support-info a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    
-    .support-info i {
-      margin-right: 5px;
-    }
-    
-    .password-toggle {
-      position: absolute;
-      right: 18px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: var(--gray);
-      cursor: pointer;
-      font-size: 16px;
-      padding: 4px;
-      border-radius: 4px;
-    }
-    
-    .password-toggle:hover,
-    .password-toggle:focus {
-      color: var(--primary);
-      background: rgba(0, 0, 0, 0.05);
-      outline: none;
-    }
-    
-    .error-message {
-      color: #e74c3c;
-      font-size: 13px;
-      margin-top: 5px;
-      display: none;
-    }
-    
-    @media (max-width: 480px) {
-      .login-header {
-        padding: 30px 20px;
-      }
-      
-      .login-header h1 {
-        font-size: 26px;
-      }
-      
-      .login-body {
-        padding: 30px 20px;
-      }
-    }
-    
-    @media (prefers-reduced-motion: reduce) {
-      .login-container,
-      .login-btn {
-        animation: none;
-        transition: none;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/global.css" />
+  <link rel="stylesheet" href="assets/css/login.css" />
 </head>
-<body>
-  <a href="#main-content" class="skip-to-content">Skip to main content</a>
-  
-  <main class="login-container">
-    <section class="login-header" aria-label="ChefOS POS system">
-      <i class="fas fa-utensils" aria-hidden="true"></i>
-      <h1>ChefOS POS</h1>
-      <p>ChefOS Restaurant Management</p>
-    </section>
-    
-    <div class="login-body">
-      <form id="loginForm" method="post" novalidate>
-        <div class="form-group">
-          <label for="username">
-            <i class="fas fa-user" aria-hidden="true"></i> Username
-          </label>
-          <div class="input-icon">
-            <i class="fas fa-user" aria-hidden="true"></i>
-            <input 
-              type="text" 
-              id="username" 
-              name="username" 
-              placeholder="Enter your username" 
-              required 
-              autocomplete="username"
-              aria-required="true"
-              aria-describedby="username-error">
-          </div>
-          <div id="username-error" class="error-message" role="alert" aria-live="polite"></div>
-        </div>
-        
-        <div class="form-group">
-          <label for="password">
-            <i class="fas fa-lock" aria-hidden="true"></i> Password
-          </label>
-          <div class="input-icon">
-            <i class="fas fa-lock" aria-hidden="true"></i>
-            <input 
-              type="password" 
-              id="password" 
-              name="password" 
-              placeholder="Enter your password" 
-              required 
-              autocomplete="current-password"
-              aria-required="true"
-              aria-describedby="password-error">
-            <button 
-              type="button" 
-              class="password-toggle" 
-              aria-label="Toggle password visibility">
-              <i class="fas fa-eye" aria-hidden="true"></i>
-            </button>
-          </div>
-          <div id="password-error" class="error-message" role="alert" aria-live="polite"></div>
-        </div>
-        
-        <div class="form-group">
-          <label for="role">
-            <i class="fas fa-user-tag" aria-hidden="true"></i> Role
-          </label>
-          <div class="input-icon">
-            <i class="fas fa-user-tag" aria-hidden="true"></i>
-            <select 
-              id="role" 
-              name="role" 
-              required 
-              aria-required="true"
-              aria-describedby="role-error">
-              <option value="">Select your role</option>
-              <option value="manager">Manager</option>
-              <option value="cashier">Cashier</option>
-              <option value="chef">Chef</option>
-            </select>
-          </div>
-          <div id="role-error" class="error-message" role="alert" aria-live="polite"></div>
-        </div>
-        
-        <button type="submit" class="login-btn" id="loginBtn" aria-label="Login to ChefOS system">
-          <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login
-        </button>
-      </form>
-      
-      <section class="support-info" aria-label="Support information">
-        <div style="margin-bottom: 8px;">
-          <i class="fas fa-life-ring" aria-hidden="true"></i> <strong>Need Help?</strong>
-        </div>
-        <div>
-          <a href="mailto:dereckmungoriwo@gmail.com" aria-label="Email support">
-            <i class="fas fa-envelope" aria-hidden="true"></i> derekmungoriwo@gmail.com
-          </a>
-        </div>
-        <div style="margin-top: 5px;">
-          <a href="https://wa.me/27717184048" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support">
-            <i class="fab fa-whatsapp" aria-hidden="true"></i> +27 71 718 4048
-          </a>
-        </div>
-      </section>
-    </div>
-    
-    <footer class="login-footer" role="contentinfo">
-      © 2026 ChefOS POS. All rights reserved.
-    </footer>
-  </main>
+<body class="login-page">
 
-  <script>
-    (function() {
-      'use strict';
-      
-      // DOM Elements
-      const loginForm = document.getElementById('loginForm');
-      const usernameInput = document.getElementById('username');
-      const passwordInput = document.getElementById('password');
-      const roleSelect = document.getElementById('role');
-      const loginBtn = document.getElementById('loginBtn');
-      const passwordToggle = document.querySelector('.password-toggle');
-      const passwordIcon = passwordToggle.querySelector('i');
-      
-      // Error elements
-      const usernameError = document.getElementById('username-error');
-      const passwordError = document.getElementById('password-error');
-      const roleError = document.getElementById('role-error');
-      
-      // Password visibility toggle
-      passwordToggle.addEventListener('click', () => {
-        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-        passwordInput.setAttribute('type', type);
-        passwordIcon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
-        passwordToggle.setAttribute('aria-label', 
-          type === 'password' ? 'Show password' : 'Hide password');
-      });
-      
-      // Input validation
-      function showError(input, errorElement, message) {
-        input.style.borderColor = '#e74c3c';
-        errorElement.textContent = message;
-        errorElement.style.display = 'block';
-        input.setAttribute('aria-invalid', 'true');
-      }
-      
-      function clearError(input, errorElement) {
-        input.style.borderColor = '';
-        errorElement.textContent = '';
-        errorElement.style.display = 'none';
-        input.setAttribute('aria-invalid', 'false');
-      }
-      
-      // Real-time validation
-      usernameInput.addEventListener('blur', () => {
-        if (!usernameInput.value.trim()) {
-          showError(usernameInput, usernameError, 'Username is required');
-        } else {
-          clearError(usernameInput, usernameError);
-        }
-      });
-      
-      passwordInput.addEventListener('blur', () => {
-        if (!passwordInput.value) {
-          showError(passwordInput, passwordError, 'Password is required');
-        } else if (passwordInput.value.length < 4) {
-          showError(passwordInput, passwordError, 'Password must be at least 4 characters');
-        } else {
-          clearError(passwordInput, passwordError);
-        }
-      });
-      
-      roleSelect.addEventListener('change', () => {
-        if (!roleSelect.value) {
-          showError(roleSelect, roleError, 'Please select a role');
-        } else {
-          clearError(roleSelect, roleError);
-        }
-      });
-      
-      // Form submission
-      loginForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        // Disable button during processing
-        loginBtn.disabled = true;
-        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Logging in...';
-        
-        // Validate all fields
-        let isValid = true;
-        
-        if (!usernameInput.value.trim()) {
-          showError(usernameInput, usernameError, 'Username is required');
-          isValid = false;
-        }
-        
-        if (!passwordInput.value) {
-          showError(passwordInput, passwordError, 'Password is required');
-          isValid = false;
-        } else if (passwordInput.value.length < 4) {
-          showError(passwordInput, passwordError, 'Password must be at least 4 characters');
-          isValid = false;
-        }
-        
-        if (!roleSelect.value) {
-          showError(roleSelect, roleError, 'Please select a role');
-          isValid = false;
-        }
-        
-        if (!isValid) {
-          loginBtn.disabled = false;
-          loginBtn.innerHTML = '<i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login';
-          
-          // Focus on first error
-          const firstError = document.querySelector('[aria-invalid="true"]');
-          if (firstError) firstError.focus();
-          
-          return;
-        }
-        
-        // Simulate network delay for better UX
-        await new Promise(resolve => setTimeout(resolve, 800));
-        
-        // Store user info (in production, this would be an API call)
-        const user = {
-          username: usernameInput.value.trim(),
-          role: roleSelect.value,
-          loginTime: new Date().toISOString(),
-          sessionId: Date.now().toString(36) + Math.random().toString(36).substr(2)
-        };
-        
-        localStorage.setItem('chefos_user', JSON.stringify(user));
-        
-        // Log login attempt (in production, this would be sent to a server)
-        console.log('Login attempt:', {
-          username: user.username,
-          role: user.role,
-          time: user.loginTime,
-          userAgent: navigator.userAgent
-        });
-        
-        // Redirect based on role with delay for visual feedback
-        loginBtn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Login Successful!';
-        
-        setTimeout(() => {
-          switch (user.role) {
-            case 'cashier':
-            case 'manager':
-              window.location.href = 'pos.html';
-              break;
-            case 'chef':
-              window.location.href = 'kds.html';
-              break;
-            default:
-              window.location.href = 'pos.html';
-          }
-        }, 1000);
-      });
-      
-      // Auto-focus username on page load
-      usernameInput.focus();
-      
-      // Handle Enter key for login
-      loginForm.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.type !== 'submit') {
-          e.preventDefault();
-          const submitBtn = loginForm.querySelector('button[type="submit"]');
-          submitBtn.click();
-        }
-      });
-      
-      // Add keyboard navigation
-      const formElements = loginForm.querySelectorAll('input, select, button');
-      formElements.forEach((element, index) => {
-        element.addEventListener('keydown', (e) => {
-          if (e.key === 'Tab') {
-            // Let browser handle default tab navigation
-            return;
-          }
-          
-          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            const nextIndex = (index + 1) % formElements.length;
-            formElements[nextIndex].focus();
-          } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-            e.preventDefault();
-            const prevIndex = (index - 1 + formElements.length) % formElements.length;
-            formElements[prevIndex].focus();
-          }
-        });
-      });
-      
-      // Auto-fill demo credentials for testing (remove in production)
-      window.addEventListener('DOMContentLoaded', () => {
-        // Remove this section in production!
-        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-          console.log('Development mode: Auto-filling demo credentials');
-          usernameInput.value = 'demo_user';
-          passwordInput.value = 'demo123';
-          roleSelect.value = 'manager';
-          clearError(usernameInput, usernameError);
-          clearError(passwordInput, passwordError);
-          clearError(roleSelect, roleError);
-        }
-      });
-    })();
-  </script>
+<a href="#loginForm" class="skip-link">Skip to login form</a>
+
+<main class="login-container">
+
+  <header class="login-header">
+    <!-- Logo and name come from Settings (core/layout.js) -->
+    <img id="brandLogo" class="login-logo" alt="Restaurant logo" hidden />
+    <i id="brandIcon" class="fas fa-utensils login-icon" aria-hidden="true"></i>
+    <h1 id="brandName">ChefOS POS</h1>
+    <p>ChefOS Restaurant Management</p>
+  </header>
+
+  <div class="login-body">
+    <form id="loginForm" novalidate>
+
+      <div id="formError" class="form-error" role="alert" hidden></div>
+
+      <div class="form-group">
+        <label for="username"><i class="fas fa-user" aria-hidden="true"></i> Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter your username"
+               autocomplete="username" autocapitalize="none" spellcheck="false"
+               required aria-describedby="username-error" />
+        <div id="username-error" class="error-message" hidden></div>
+      </div>
+
+      <div class="form-group">
+        <label for="password"><i class="fas fa-lock" aria-hidden="true"></i> Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" name="password" placeholder="Enter your password"
+                 autocomplete="current-password" required aria-describedby="password-error" />
+          <button type="button" id="passwordToggle" class="password-toggle"
+                  aria-label="Show password" aria-pressed="false">
+            <i class="fas fa-eye" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="password-error" class="error-message" hidden></div>
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn">
+        <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login
+      </button>
+    </form>
+
+    <!-- Demo only. Filled by pages/login.js while DEMO_MODE is true. -->
+    <details class="demo-accounts" id="demoAccounts" hidden>
+      <summary>Demo accounts</summary>
+      <ul id="demoList"></ul>
+    </details>
+
+    <section class="support-info" aria-label="Support information">
+      <div class="support-title"><i class="fas fa-life-ring" aria-hidden="true"></i> <strong>Need help?</strong></div>
+      <a href="mailto:dereck.mungoriwo@outlook.com">
+        <i class="fas fa-envelope" aria-hidden="true"></i> dereck.mungoriwo@outlook.com
+      </a>
+      <a href="https://wa.me/27717184048" target="_blank" rel="noopener noreferrer">
+        <i class="fab fa-whatsapp" aria-hidden="true"></i> +27 71 718 4048
+      </a>
+    </section>
+  </div>
+
+  <footer class="login-footer">
+    &copy; <span id="year">2026</span> ChefOS POS. All rights reserved.
+  </footer>
+</main>
+
+<script src="assets/js/core/storage.js"></script>
+<script src="assets/js/core/auth.js"></script>
+<script defer src="assets/js/data/demoUsers.js"></script>
+<script defer src="assets/js/core/crypto.js"></script>
+<script defer src="assets/js/core/utils.js"></script>
+<script defer src="assets/js/core/toast.js"></script>
+<script defer src="assets/js/core/settings.js"></script>
+<script defer src="assets/js/core/users.js"></script>
+<script defer src="assets/js/core/layout.js"></script>
+<script defer src="assets/js/pages/login.js"></script>
+
 </body>
 </html>
