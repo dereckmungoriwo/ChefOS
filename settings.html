@@ -2,7 +2,8 @@
 <html lang="en" data-auth="required">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e6f5c" />
   <title>ChefOS Settings - Configuration</title>
   <meta name="description" content="Business profile, staff accounts, defaults and backups for ChefOS" />
 
@@ -186,7 +187,7 @@
           </div>
 
           <div class="table-scroll">
-            <table class="data-table">
+            <table class="data-table responsive-table">
               <caption class="visually-hidden">Staff accounts</caption>
               <thead>
                 <tr>
@@ -257,8 +258,8 @@
             <input type="text" id="userUsername" required maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="usernameHint" />
           </div>
           <div class="form-group">
-            <label for="userRole">Role *</label>
-            <select id="userRole" required></select>
+            <label for="userRoleSelect">Role *</label>
+            <select id="userRoleSelect" required></select>
           </div>
         </div>
         <small class="field-hint" id="usernameHint">Username: 3 to 30 characters, lowercase letters, numbers, dot, dash or underscore. It cannot be changed later.</small>

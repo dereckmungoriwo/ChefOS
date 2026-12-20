@@ -2,7 +2,8 @@
 <html lang="en" data-auth="required">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e6f5c" />
   <title>ChefOS Stock - Inventory Management</title>
   <meta name="description" content="Track ingredients, suppliers and low-stock alerts in ChefOS" />
 
@@ -78,16 +79,16 @@
         </section>
 
         <div class="inventory-table-container">
-          <table class="inventory-table">
+          <table class="inventory-table responsive-table">
             <caption class="visually-hidden">Stock items, lowest stock first</caption>
             <thead>
               <tr>
                 <th scope="col">Item</th>
                 <th scope="col">Category</th>
                 <th scope="col">Current Stock</th>
-                <th scope="col">Min Stock</th>
+                <th scope="col" class="col-min">Min Stock</th>
                 <th scope="col">Status</th>
-                <th scope="col">Last Updated</th>
+                <th scope="col" class="col-updated">Last Updated</th>
                 <th scope="col">Actions</th>
               </tr>
             </thead>
