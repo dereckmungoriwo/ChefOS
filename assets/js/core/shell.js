@@ -83,6 +83,11 @@ const ChefShell = (() => {
 
   function topbarHtml() {
     return `
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        </svg>
+      </button>
       <div class="header-left">
         <h1 class="app-title" id="pageTitle"></h1>
         <p class="header-motto" id="pageMotto"></p>
@@ -117,6 +122,14 @@ const ChefShell = (() => {
         link.classList.toggle('active', isHere);
         if (isHere) link.setAttribute('aria-current', 'page');
       });
+    }
+
+    // Dark backdrop behind the slide-in menu on tablets and phones (see global.css).
+    if (sidebar && !document.getElementById('sidebarBackdrop')) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'sidebar-backdrop';
+      backdrop.id = 'sidebarBackdrop';
+      sidebar.parentNode.insertBefore(backdrop, sidebar.nextSibling);
     }
 
     const topbar = document.getElementById('topbar');

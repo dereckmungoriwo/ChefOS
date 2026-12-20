@@ -1,5 +1,6 @@
 /* =============================================================
    ChefOS shared layout behaviour (every page with the sidebar)
+   - Slide-in menu on tablets and phones
    - Dark / light theme
    - Live clock
    - Signed-in user in the top bar, role-based sidebar links and logout
@@ -12,6 +13,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     if (typeof ChefShell !== 'undefined') ChefShell.mount(); // sidebar + top bar first; the rest needs them
+    initDrawer();
     initTheme();
     initClock();
     initUser();
@@ -19,6 +21,39 @@
     initStockBadge();
     initCurrencyLabels();
   });
+
+  /* ---------- slide-in menu (tablets and phones) ---------- */
+
+  const DRAWER_MAX_WIDTH = 1024;   // keep in step with the breakpoint in global.css
+
+  function initDrawer() {
+    const toggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    if (!toggle || !sidebar || !backdrop) return;
+
+    const isOpen = () => document.body.classList.contains('sidebar-open');
+
+    function setOpen(open, { restoreFocus = true } = {}) {
+      document.body.classList.toggle('sidebar-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      if (open) sidebar.querySelector('.nav-links a')?.focus();
+      else if (restoreFocus) toggle.focus();
+    }
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    backdrop.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) setOpen(false);
+    });
+    sidebar.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setOpen(false, { restoreFocus: false });   // leaving the page, or at least the menu
+    });
+    window.addEventListener('resize', () => {
+      if (isOpen() && window.innerWidth > DRAWER_MAX_WIDTH) setOpen(false, { restoreFocus: false });
+    });
+  }
 
   /* ---------- theme ---------- */
 
