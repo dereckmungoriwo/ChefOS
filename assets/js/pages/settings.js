@@ -183,7 +183,7 @@
   function fillSelects() {
     $('currencyCode').innerHTML = ChefUtils.CURRENCIES
       .map((c) => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.label)}</option>`).join('');
-    $('userRole').innerHTML = '<option value="">Select role</option>' + ChefUsers.ROLES
+    $('userRoleSelect').innerHTML = '<option value="">Select role</option>' + ChefUsers.ROLES
       .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.label)}</option>`).join('');
   }
 
@@ -277,11 +277,11 @@
 
       return `
         <tr>
-          <td>${name}${isMe ? '<span class="you-tag">You</span>' : ''}</td>
-          <td>${username}</td>
-          <td><span class="role-tag">${escapeHtml(roleLabel(user.role))}</span></td>
-          <td><span class="status-badge ${user.active ? 'user-active' : 'user-inactive'}">${user.active ? 'Active' : 'Deactivated'}</span></td>
-          <td>
+          <td data-label="Name">${name}${isMe ? '<span class="you-tag">You</span>' : ''}</td>
+          <td data-label="Username">${username}</td>
+          <td data-label="Role"><span class="role-tag">${escapeHtml(roleLabel(user.role))}</span></td>
+          <td data-label="Status"><span class="status-badge ${user.active ? 'user-active' : 'user-inactive'}">${user.active ? 'Active' : 'Deactivated'}</span></td>
+          <td data-label="Actions">
             <div class="row-actions">
               <button type="button" class="icon-action act-edit" data-action="edit" data-username="${username}" title="Edit" aria-label="Edit ${name}"><i class="fas fa-user-pen" aria-hidden="true"></i></button>
               <button type="button" class="icon-action act-reset" data-action="reset" data-username="${username}" title="Reset password" aria-label="Reset password for ${name}"><i class="fas fa-key" aria-hidden="true"></i></button>
@@ -306,7 +306,7 @@
     if (user) {
       $('userFullName').value = user.name;
       $('userUsername').value = user.username;
-      $('userRole').value = user.role;
+      $('userRoleSelect').value = user.role;
     }
     ChefModal.open($('userModal'), trigger);
   }
@@ -317,7 +317,7 @@
 
     const name = $('userFullName').value;
     const username = $('userUsername').value;
-    const role = $('userRole').value;
+    const role = $('userRoleSelect').value;
 
     let result;
     if (state.editUsername) {

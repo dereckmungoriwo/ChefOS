@@ -33,6 +33,11 @@
     els.searchClear = document.getElementById('menuSearchClear');
     els.table = document.getElementById('tableNumber');
     els.placeOrder = document.getElementById('placeOrder');
+    els.cartBar = document.getElementById('cartBar');
+    els.cartBarCount = document.getElementById('cartBarCount');
+    els.cartBarTotal = document.getElementById('cartBarTotal');
+    els.cartClose = document.getElementById('cartClose');
+    els.cartBackdrop = document.getElementById('cartBackdrop');
 
     if (!els.menu || !els.cart) {
       console.error('[POS] Required elements are missing from the page.');
@@ -123,7 +128,7 @@
       return `
         <article class="menu-item">
           <div class="menu-item-image">
-            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy">
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">
           </div>
           <div class="menu-item-content">
             <h3>${escapeHtml(item.name)}</h3>
@@ -148,6 +153,7 @@
           <small>Add items from the menu to get started</small>
         </div>`;
       els.total.textContent = `Total: ${formatCurrency(0)}`;
+      renderCartBar(0, 0);
       return;
     }
 
@@ -168,6 +174,30 @@
 
     const total = cart.reduce((sum, line) => sum + line.price * line.qty, 0);
     els.total.textContent = `Total: ${formatCurrency(total)}`;
+    renderCartBar(cart.reduce((sum, line) => sum + line.qty, 0), total);
+  }
+
+  /* ---------------------------------------------------------
+     Phones: the order slides up as a sheet (see pos.css, max-width 700px)
+  --------------------------------------------------------- */
+
+  /** Updates the floating "View order" bar. It only shows on phones, and only when the cart has something. */
+  function renderCartBar(count, total) {
+    if (!els.cartBar) return;
+    els.cartBar.hidden = count === 0;
+    els.cartBarCount.textContent = count;
+    els.cartBarTotal.textContent = formatCurrency(total);
+    els.cartBar.setAttribute('aria-label', count ? `View order: ${count} ${count === 1 ? 'item' : 'items'}, ${formatCurrency(total)}` : 'View order');
+    if (count === 0) setCartOpen(false, { restoreFocus: false });   // nothing left to show
+  }
+
+  function setCartOpen(open, { restoreFocus = true } = {}) {
+    if (!els.cartBar) return;
+    const wasOpen = document.body.classList.contains('cart-open');
+    document.body.classList.toggle('cart-open', open);
+    els.cartBar.setAttribute('aria-expanded', String(open));
+    if (open && !wasOpen) els.cartClose.focus();
+    else if (!open && wasOpen && restoreFocus) els.cartBar.focus();
   }
 
   /* ---------------------------------------------------------
@@ -248,6 +278,7 @@
     ChefStorage.clearCart();
     els.table.value = '';
     renderAll();
+    setCartOpen(false, { restoreFocus: false });
 
     ChefToast.show(`Order #${ChefUtils.shortOrderId(order.id)} sent to kitchen (${order.table}, ${formatCurrency(order.total)})`);
     announceStockAlerts(alerts);
@@ -328,6 +359,17 @@
     });
 
     els.placeOrder.addEventListener('click', placeOrder);
+
+    els.cartBar.addEventListener('click', () => setCartOpen(true));
+    els.cartClose.addEventListener('click', () => setCartOpen(false));
+    els.cartBackdrop.addEventListener('click', () => setCartOpen(false));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && document.body.classList.contains('cart-open')) setCartOpen(false);
+    });
+    // Turning a tablet sideways (or resizing a window) leaves "sheet mode", so tidy up.
+    window.matchMedia('(max-width: 700px)').addEventListener('change', (event) => {
+      if (!event.matches) setCartOpen(false, { restoreFocus: false });
+    });
     els.table.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') placeOrder();
     });

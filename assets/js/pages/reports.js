@@ -282,10 +282,10 @@
     els.staffBody.innerHTML = staff.length
       ? staff.map((s) => `
           <tr>
-            <td>${escapeHtml(s.name)}</td>
-            <td>${s.orders}</td>
-            <td>${formatCurrency(s.revenue)}</td>
-            <td>${formatCurrency(s.average)}</td>
+            <td data-label="Team member">${escapeHtml(s.name)}</td>
+            <td data-label="Orders">${s.orders}</td>
+            <td data-label="Revenue">${formatCurrency(s.revenue)}</td>
+            <td data-label="Average">${formatCurrency(s.average)}</td>
           </tr>`).join('')
       : '<tr><td colspan="4" class="mini-empty">No orders in this period.</td></tr>';
   }
@@ -348,13 +348,13 @@
 
       return `
         <tr>
-          <td>${escapeHtml(formatDate(when))}<span class="cell-sub">${escapeHtml(formatTime(when))}</span></td>
-          <td>#${escapeHtml(shortOrderId(order.id))}</td>
-          <td>${escapeHtml(tableLabel(order.table))}</td>
-          <td>${units} ${units === 1 ? 'item' : 'items'}</td>
-          <td><strong>${formatCurrency(order.total)}</strong></td>
-          <td><span class="status-badge status-${status}">${STATUS_LABELS[status]}</span></td>
-          <td>${kitchen === null ? '—' : `${kitchen} min`}</td>
+          <td data-label="Date">${escapeHtml(formatDate(when))}<span class="cell-sub">${escapeHtml(formatTime(when))}</span></td>
+          <td data-label="Order">#${escapeHtml(shortOrderId(order.id))}</td>
+          <td data-label="Table">${escapeHtml(tableLabel(order.table))}</td>
+          <td data-label="Items">${units} ${units === 1 ? 'item' : 'items'}</td>
+          <td data-label="Total"><strong>${formatCurrency(order.total)}</strong></td>
+          <td data-label="Status"><span class="status-badge status-${status}">${STATUS_LABELS[status]}</span></td>
+          <td data-label="Kitchen time">${kitchen === null ? '—' : `${kitchen} min`}</td>
         </tr>`;
     }).join('');
   }

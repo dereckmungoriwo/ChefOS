@@ -127,13 +127,13 @@
 
     return `
       <tr>
-        <td class="order-id">#${escapeHtml(shortOrderId(order.id))}</td>
-        <td>${escapeHtml(order.table)}</td>
-        <td>${items} ${items === 1 ? 'item' : 'items'}</td>
-        <td>${formatCurrency(order.total)}</td>
-        <td>${escapeHtml(formatDateTime(getOrderDate(order)))}</td>
-        <td>${statusBadge(status)}</td>
-        <td class="order-actions">
+        <td class="order-id" data-label="Order">#${escapeHtml(shortOrderId(order.id))}</td>
+        <td data-label="Table">${escapeHtml(order.table)}</td>
+        <td data-label="Items">${items} ${items === 1 ? 'item' : 'items'}</td>
+        <td data-label="Total">${formatCurrency(order.total)}</td>
+        <td data-label="Time">${escapeHtml(formatDateTime(getOrderDate(order)))}</td>
+        <td data-label="Status">${statusBadge(status)}</td>
+        <td class="order-actions" data-label="Actions">
           <button type="button" class="action-btn action-view" data-action="view" data-id="${id}" aria-label="View ${label}">
             <i class="fas fa-eye" aria-hidden="true"></i> View
           </button>

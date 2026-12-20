@@ -136,21 +136,21 @@
 
     return `
       <tr>
-        <td>
+        <td data-label="Item">
           <span class="item-name">${name}</span>
           ${item.supplier ? `<span class="item-supplier"><i class="fas fa-truck" aria-hidden="true"></i> ${escapeHtml(item.supplier)}</span>` : ''}
         </td>
-        <td><span class="category-tag">${escapeHtml(categoryLabel(item.category))}</span></td>
-        <td>
+        <td data-label="Category"><span class="category-tag">${escapeHtml(categoryLabel(item.category))}</span></td>
+        <td data-label="Current stock">
           <div class="stock-level">
             <progress class="stock-bar is-${status}" max="100" value="${percent}" aria-label="${name} stock level"></progress>
             <span>${item.currentStock} ${unit}</span>
           </div>
         </td>
-        <td>${item.minStock} ${unit}</td>
-        <td><span class="status-badge stock-${status}">${STATUS_LABELS[status]}</span></td>
-        <td>${escapeHtml(formatDate(updated))}<br><span class="updated-time">${escapeHtml(formatTime(updated))}</span></td>
-        <td>
+        <td class="col-min" data-label="Minimum">${item.minStock} ${unit}</td>
+        <td data-label="Status"><span class="status-badge stock-${status}">${STATUS_LABELS[status]}</span></td>
+        <td class="col-updated" data-label="Last updated">${escapeHtml(formatDate(updated))}<br><span class="updated-time">${escapeHtml(formatTime(updated))}</span></td>
+        <td data-label="Actions">
           <div class="row-actions">
             <button type="button" class="icon-action act-edit" data-action="edit" data-id="${id}" title="Edit" aria-label="Edit ${name}"><i class="fas fa-edit" aria-hidden="true"></i></button>
             <button type="button" class="icon-action act-restock" data-action="restock" data-id="${id}" title="Restock" aria-label="Restock ${name}"><i class="fas fa-truck" aria-hidden="true"></i></button>
