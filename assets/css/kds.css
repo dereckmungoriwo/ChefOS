@@ -140,7 +140,7 @@
 
 .kds-actions { display: flex; gap: 8px; }
 .kds-advance { flex: 1; padding: 12px; font-size: 15px; }
-.kds-back { padding: 12px 14px; }
+.kds-back { min-width: 48px; padding: 12px 14px; }
 .btn-start { background: #007bff; color: #fff; }
 
 /* ---------- RESPONSIVE ---------- */
@@ -148,4 +148,14 @@
   .kds-container { overflow-y: auto; }
   .kds-columns { grid-template-columns: 1fr; flex: none; }
   .kds-column { max-height: 70vh; }
+}
+
+/* ---------- PHONES ---------- */
+@media (max-width: 700px) {
+  .kds-container { padding: 12px; }
+  .kds-header h2 { font-size: 19px; }
+  .kds-column { max-height: none; }          /* the page scrolls, not each column inside the page */
+  .kds-list { overflow: visible; padding: 12px; }
+  .kds-advance { min-height: 48px; }
+  .kds-back { min-width: 48px; }
 }

@@ -194,3 +194,17 @@
   .order-filters { width: 100%; }
   .orders-stats { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- TABLETS AND PHONES ---------- */
+@media (pointer: coarse) {
+  .filter-btn { min-height: 44px; }
+  .action-btn { min-height: 42px; padding: 8px 16px; }
+}
+@media (max-width: 768px) {
+  .orders-search { max-width: none; flex-basis: 100%; }
+  .orders-summary { width: 100%; }
+}
+
+@media (max-width: 900px) {
+  .orders-table { min-width: 680px; }
+}

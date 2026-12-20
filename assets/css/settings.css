@@ -128,3 +128,13 @@
   .settings-grid { grid-template-columns: 1fr; }
   .logo-editor { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- TABLETS AND PHONES ---------- */
+@media (pointer: coarse) {
+  .icon-action { width: 42px; height: 42px; }
+}
+@media (max-width: 600px) {
+  .setting-card { padding: 16px; }
+  .card-heading .btn { width: 100%; }
+  .logo-buttons .btn { flex: 1 1 auto; }
+}

@@ -189,3 +189,23 @@
   .inventory-stats { grid-template-columns: repeat(2, 1fr); }
   .inventory-summary { margin-left: 0; width: 100%; }
 }
+
+/* ---------- TABLETS AND PHONES ---------- */
+@media (max-width: 1100px) {
+  .inventory-table { min-width: 740px; }
+  .col-updated { display: none; }              /* least useful column goes first when space is tight */
+}
+@media (pointer: coarse) {
+  .icon-action { width: 42px; height: 42px; }
+}
+@media (max-width: 600px) {
+  .search-box { max-width: none; flex-basis: 100%; }
+  .inventory-filters select { flex: 1 1 140px; }
+  .inventory-actions { width: 100%; }
+  .inventory-actions .btn { flex: 1 1 auto; }
+}
+
+@media (max-width: 900px) {
+  .inventory-table { min-width: 640px; }
+  .col-min { display: none; }
+}

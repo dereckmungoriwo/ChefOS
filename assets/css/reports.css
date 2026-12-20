@@ -19,7 +19,7 @@
 }
 .range-bar h2 { display: flex; align-items: center; gap: 10px; color: var(--primary); font-size: 22px; }
 
-.range-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.range-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-width: 0; max-width: 100%; }
 .range-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .range-btn {
@@ -35,8 +35,10 @@
 .range-btn:hover,
 .range-btn[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
 
-.custom-range { display: flex; align-items: center; gap: 8px; color: var(--gray); }
+.custom-range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--gray); }
 .custom-range input {
+  min-width: 0;
+  flex: 1 1 130px;
   padding: 8px 10px;
   border: 1px solid var(--gray-light);
   border-radius: 8px;
@@ -113,7 +115,7 @@
   background: var(--white);
   color: var(--dark);
 }
-.panel-link { color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: none; }
+.panel-link { display: inline-block; padding: 12px 6px; margin: -12px -6px; color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: none; }
 .panel-link:hover { text-decoration: underline; }
 .panel-note { color: var(--gray); font-size: 13px; }
 
@@ -253,4 +255,23 @@
   .panel, .metric-card, .range-bar { box-shadow: none; break-inside: avoid; }
   .chart-box { height: 260px; }
   .data-table th { background: #eee !important; color: #000 !important; }
+}
+
+/* ---------- PHONES AND TABLETS ---------- */
+@media (pointer: coarse) {
+  .range-btn { min-height: 44px; }
+  .custom-range input { min-height: 44px; }
+}
+@media (max-width: 700px) {
+  .reports-container { gap: 16px; }
+  .range-bar { padding: 14px; }
+  .range-bar h2 { font-size: 19px; }
+  .range-controls,
+  .custom-range { width: 100%; }
+  .range-buttons .range-btn { flex: 1 1 calc(50% - 8px); }
+  .range-options { width: 100%; justify-content: space-between; margin-left: 0; }
+  .panel { padding: 16px; }
+  .chart-box { height: 240px; }
+  .metric-card { padding: 16px; }
+  .metric-info strong { font-size: 22px; }
 }
